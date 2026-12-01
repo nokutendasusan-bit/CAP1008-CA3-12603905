@@ -1,0 +1,8 @@
+char** fizzBuzz(int n, int* returnSize) {
+    char** a = malloc(n * sizeof(char*));
+    *returnSize = n;
+
+    for (int i = 1; i <= n; i++) {
+        a[i - 1] = malloc(9);
+        if (i % 15 == 0) strcpy(a[i - 1], "FizzBuzz");
+        else if (i % 3 == 0) strcpy(a[i - 1], "Fizz");
