@@ -1,0 +1,83 @@
+#include <stdlib.h>
+#include <stdbool.h>
+#include <limits.h>
+
+static int compareInts(const void* a, const void* b) {
+    int x = *(const int*)a;
+    int y = *(const int*)b;
+    return (x > y) - (x < y);  // Avoids overflow from x - y
+}
+
+int** threeSum(int* nums, int numsSize, int* returnSize,
+               int** returnColumnSizes) {
+    *returnSize = 0;
+    *returnColumnSizes = NULL;
+
+    if (numsSize < 3) {
+        return NULL;
+    }
+
+    qsort(nums, numsSize, sizeof(int), compareInts);
+
+    // At most numsSize * (numsSize - 1) / 2 results.
+    int capacity = numsSize * (numsSize - 1) / 2;
+    int** result = malloc(capacity * sizeof(int*));
+    int* columnSizes = malloc(capacity * sizeof(int));
+
+    if (result == NULL || columnSizes == NULL) {
+        free(result);
+        free(columnSizes);
+        return NULL;
+    }
+
+    for (int i = 0; i < numsSize - 2; i++) {
+        if (i > 0 && nums[i] == nums[i - 1]) {
+            continue;
+        }
+
+        // Since the array is sorted, later values can't make a sum of zero.
+        if (nums[i] > 0) {
+            break;
+        }
+
+        int left = i + 1;
+        int right = numsSize - 1;
+
+        while (left < right) {
+            long long sum = (long long)nums[i] + nums[left] + nums[right];
+
+            if (sum == 0) {
+                int* triplet = malloc(3 * sizeof(int));
+                if (triplet == NULL) {
+                    for (int k = 0; k < *returnSize; k++) {
+                        free(result[k]);
+                    }
+                    free(result);
+                    free(columnSizes);
+                    *returnSize = 0;
+                    return NULL;
+                }
+
+                triplet[0] = nums[i];
+                triplet[1] = nums[left];
+                triplet[2] = nums[right];
+
+                result[*returnSize] = triplet;
+                columnSizes[*returnSize] = 3;
+                (*returnSize)++;
+
+                int leftValue = nums[left];
+                int rightValue = nums[right];
+                while (left < right && nums[left] == leftValue) left++;
+                while (left < right && nums[right] == rightValue) right--;
+            } else if (sum < 0) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+    }
+
+    *returnColumnSizes = columnSizes;
+    return result;
+}
